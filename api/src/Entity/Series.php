@@ -123,7 +123,7 @@ class Series implements SluggableInterface, TimestampableInterface
      */
     #[ORM\ManyToMany(targetEntity: Author::class)]
     #[ORM\JoinTable(name: 'series_author')]
-    #[ORM\OrderBy(['name' => 'ASC'])]
+    #[ORM\OrderBy(['name' => \SortDirection::Ascending])]
     #[Groups(['series:item', 'series:write'])]
     private Collection $authors;
 
@@ -134,7 +134,7 @@ class Series implements SluggableInterface, TimestampableInterface
      */
     #[ORM\ManyToMany(targetEntity: Author::class)]
     #[ORM\JoinTable(name: 'series_artist')]
-    #[ORM\OrderBy(['name' => 'ASC'])]
+    #[ORM\OrderBy(['name' => \SortDirection::Ascending])]
     #[Groups(['series:item', 'series:write'])]
     private Collection $artists;
 
@@ -143,7 +143,7 @@ class Series implements SluggableInterface, TimestampableInterface
      */
     #[ORM\ManyToMany(targetEntity: Genre::class)]
     #[ORM\JoinTable(name: 'series_genre')]
-    #[ORM\OrderBy(['name' => 'ASC'])]
+    #[ORM\OrderBy(['name' => \SortDirection::Ascending])]
     #[Groups(['series:read', 'series:write'])]
     private Collection $genres;
 
@@ -152,7 +152,7 @@ class Series implements SluggableInterface, TimestampableInterface
      */
     #[ORM\ManyToMany(targetEntity: Tag::class)]
     #[ORM\JoinTable(name: 'series_tag')]
-    #[ORM\OrderBy(['name' => 'ASC'])]
+    #[ORM\OrderBy(['name' => \SortDirection::Ascending])]
     #[Groups(['series:item', 'series:write'])]
     private Collection $tags;
 

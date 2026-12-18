@@ -6,6 +6,7 @@ namespace App\Tests\Security;
 
 use App\Entity\User;
 use App\Security\UserChecker;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Security\Core\User\InMemoryUser;
@@ -26,25 +27,22 @@ final class UserCheckerTest extends TestCase
         }
     }
 
+    #[DoesNotPerformAssertions]
     public function testAVerifiedUserIsAccepted(): void
     {
-        $this->expectNotToPerformAssertions();
-
         new UserChecker()->checkPostAuth(new User()->setVerified(true));
     }
 
+    #[DoesNotPerformAssertions]
     public function testNothingIsCheckedBeforeThePassword(): void
     {
-        $this->expectNotToPerformAssertions();
-
         // Un compte non vérifié avec un mauvais mot de passe ne doit rien apprendre de son statut.
         new UserChecker()->checkPreAuth(new User());
     }
 
+    #[DoesNotPerformAssertions]
     public function testOtherUsersAreIgnored(): void
     {
-        $this->expectNotToPerformAssertions();
-
         new UserChecker()->checkPostAuth(new InMemoryUser('admin', 'admin'));
     }
 }
