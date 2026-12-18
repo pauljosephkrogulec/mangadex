@@ -1,0 +1,10 @@
+# Emails envoyés par l'application (issue #36). Les versions HTML arrivent avec #43.
+verify_email:
+    subject: 'Confirme ton adresse email'
+    body: |
+        Bonjour %username%,
+
+        Bienvenue sur Manga Reader ! Pour activer ton compte, ouvre ce lien :
+        %url%
+
+        Il expire dans 24 heures. Si tu n'es pas à l'origine de cette inscription, ignore cet email.

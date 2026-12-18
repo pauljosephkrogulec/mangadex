@@ -1,0 +1,4 @@
+# Messages de sécurité de l'application (issue #36) : UserChecker et vérification de l'email.
+user:
+    not_verified: 'Confirme ton adresse email avant de te connecter.'
+    verification_link_invalid: 'Ce lien de confirmation est invalide ou a expiré.'

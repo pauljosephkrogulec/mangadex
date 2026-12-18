@@ -1,7 +1,7 @@
 # Socle Symfony Security (issue #31) : refus par défaut des écritures du catalogue.
-# Aucun moyen de s'authentifier hors des tests pour l'instant : l'entité User (#36) et le JWT (#37)
-# brancheront leur provider et leur authenticator sur le firewall `main`. D'ici là, toute opération
-# protégée par `is_granted('ROLE_ADMIN')` répond 401.
+# Les comptes sont en base (entité User, #36) ; aucun authenticator hors des tests tant que le JWT (#37)
+# n'est pas branché sur le firewall `main`. D'ici là, toute opération protégée par
+# `is_granted('ROLE_ADMIN')` répond 401.
 security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     # Le premier hasher qui correspond à la classe de l'utilisateur l'emporte : les comptes en mémoire
@@ -10,9 +10,12 @@ security:
         Symfony\Component\Security\Core\User\InMemoryUser: 'auto'
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
-    # Provider vide : remplacé par l'entité User avec #36.
+    # Comptes en base (issue #36), retrouvés par leur username.
     providers:
-        users_in_memory: { memory: null }
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: username
 
     firewalls:
         dev:
@@ -23,7 +26,9 @@ security:
             # API sans session (api_platform.defaults.stateless) : chaque requête s'authentifie seule.
             stateless: true
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider
+            # Refuse la connexion tant que l'email n'est pas vérifié.
+            user_checker: App\Security\UserChecker
 
     # Les règles d'accès sont portées par les opérations API Platform (`security:`), au plus près de la ressource.
     access_control: []
@@ -46,7 +51,12 @@ when@test:
                     users:
                         admin: { password: admin, roles: ['ROLE_ADMIN'] }
                         reader: { password: reader, roles: ['ROLE_USER'] }
+            # Comptes en mémoire d'abord, puis ceux en base créés par les tests.
+            all_users:
+                chain:
+                    providers: ['users_in_memory', 'app_user_provider']
         firewalls:
             main:
+                provider: all_users
                 # Tests uniquement : HTTP Basic pour jouer un rôle sans attendre le JWT (#37).
                 http_basic: ~

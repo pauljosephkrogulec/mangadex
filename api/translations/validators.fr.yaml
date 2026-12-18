@@ -25,3 +25,9 @@ page:
         image_required: 'Chaque segment doit avoir une image.'
         height_positive: "La hauteur d'un segment doit être positive."
         total_mismatch: 'Les segments mesurent {{ total }} px au total, la page {{ height }} px.'
+user:
+    username:
+        invalid: "Le nom d'utilisateur ne contient que des lettres, des chiffres et des tirets bas."
+        taken: "Ce nom d'utilisateur est déjà pris."
+    email:
+        taken: 'Cette adresse email est déjà utilisée.'
