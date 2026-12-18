@@ -25,6 +25,12 @@ updates:
     groups:
       composer:
         update-types: [minor, patch]
+    ignore:
+      # Symfony est épinglé sur une mineure (`extra.symfony.require` de composer.json) : toute la famille
+      # monte ensemble, à la main. Dependabot ne propose que les correctifs (patch, dont les CVE).
+      # Effet de bord accepté : les mineures de symfony/flex et symfony/monolog-bundle sont aussi manuelles.
+      - dependency-name: "symfony/*"
+        update-types: ["version-update:semver-minor"]
     commit-message:
       prefix: chore
       include: scope
