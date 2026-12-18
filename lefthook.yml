@@ -19,6 +19,8 @@ pre-commit:
     - name: phpstan
       root: "api/"
       glob: "*.php"
+      # Exclu de PHPStan (phpstan.dist.neon) : seul dans le commit, PHPStan échouerait sur « No files found ».
+      exclude: ["**/config/reference.php"]
       run: ../scripts/docker-php.sh vendor/bin/phpstan analyse --no-progress --memory-limit=1G {staged_files}
 
     # --- Front (Next.js) ---
