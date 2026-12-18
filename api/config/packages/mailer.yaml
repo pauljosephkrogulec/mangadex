@@ -1,0 +1,7 @@
+# Mailer (issue #36) : envoi synchrone tant que Messenger n'est pas installé.
+# Doc : https://symfony.com/doc/current/mailer.html
+framework:
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
+        headers:
+            From: '%env(MAILER_FROM)%'
