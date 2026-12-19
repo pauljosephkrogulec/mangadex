@@ -10,6 +10,15 @@
 controllers:
     resource: routing.controllers
 
+# Pas de contrôleur : les firewalls `login` et `main` (security.yaml) interceptent ces requêtes.
+api_login:
+    path: /api/login
+    methods: [POST]
+
+api_logout:
+    path: /api/logout
+    methods: [POST]
+
 when@test:
     test_fixtures:
         resource:

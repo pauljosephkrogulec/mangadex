@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Doctrine;
 
+use App\Entity\RefreshToken;
 use App\Entity\Trait\UuidV7Id;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping as ORM;
@@ -20,6 +21,12 @@ use Symfony\Component\Uid\UuidV7;
  */
 final class UuidIdentifiersTest extends KernelTestCase
 {
+    /**
+     * Table technique dont le bundle JWT impose l'identifiant entier (RefreshTokenInterface::getId()).
+     * Acceptable car elle n'est jamais exposée par l'API.
+     */
+    private const array EXCEPTIONS = [RefreshToken::class];
+
     public function testUuidFactoryGeneratesV7(): void
     {
         self::bootKernel();
@@ -83,7 +90,7 @@ final class UuidIdentifiersTest extends KernelTestCase
         self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
 
         foreach ($entityManager->getMetadataFactory()->getAllMetadata() as $metadata) {
-            if (!$metadata->isMappedSuperclass && !$metadata->isEmbeddedClass) {
+            if (!$metadata->isMappedSuperclass && !$metadata->isEmbeddedClass && !\in_array($metadata->getName(), self::EXCEPTIONS, true)) {
                 yield $metadata->getName() => [$metadata->getName()];
             }
         }

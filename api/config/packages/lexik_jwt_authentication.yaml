@@ -1,0 +1,25 @@
+lexik_jwt_authentication:
+    secret_key: '%env(resolve:JWT_SECRET_KEY)%'
+    public_key: '%env(resolve:JWT_PUBLIC_KEY)%'
+    pass_phrase: '%env(JWT_PASSPHRASE)%'
+    # 15 min : un JWT volé ne peut pas être révoqué. Le refresh token prend le relais.
+    token_ttl: 900
+
+    # Cookie httpOnly : illisible en JavaScript, donc hors de portée d'une faille XSS. Le token n'est plus dans le JSON.
+    # `lax` : le cookie suit un lien venu d'un autre site, le front peut donc afficher la page connectée.
+    set_cookies:
+        BEARER:
+            samesite: lax
+            path: /
+            secure: true
+            httpOnly: true
+
+    # L'en-tête `Authorization: Bearer` reste accepté, et prioritaire sur le cookie.
+    token_extractors:
+        cookie:
+            enabled: true
+            name: BEARER
+
+    # Sans cela, la doc OpenAPI prend le nom de route du firewall (`api_login`) pour une URL, et Swagger échoue.
+    api_platform:
+        check_path: /api/login

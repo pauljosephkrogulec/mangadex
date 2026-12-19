@@ -1,0 +1,4 @@
+# Pas de contrôleur : le firewall `main` (security.yaml) intercepte la requête.
+gesdinet_jwt_refresh_token:
+    path: /api/token/refresh
+    methods: [POST]

@@ -1,7 +1,6 @@
 # Socle Symfony Security (issue #31) : refus par défaut des écritures du catalogue.
-# Les comptes sont en base (entité User, #36) ; aucun authenticator hors des tests tant que le JWT (#37)
-# n'est pas branché sur le firewall `main`. D'ici là, toute opération protégée par
-# `is_granted('ROLE_ADMIN')` répond 401.
+# Les comptes sont en base (entité User, #36). Le firewall `login` échange des identifiants contre un JWT,
+# que le firewall `main` vérifie ensuite à chaque requête (#37).
 security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     # Le premier hasher qui correspond à la classe de l'utilisateur l'emporte : les comptes en mémoire
@@ -22,6 +21,17 @@ security:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+        # Avant `main` : le premier firewall dont le pattern correspond traite la requête.
+        login:
+            pattern: ^/api/login$
+            stateless: true
+            provider: app_user_provider
+            # Aucun JWT pour un compte dont l'email n'est pas vérifié.
+            user_checker: App\Security\UserChecker
+            json_login:
+                check_path: api_login
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
         main:
             # API sans session (api_platform.defaults.stateless) : chaque requête s'authentifie seule.
             stateless: true
@@ -29,6 +39,19 @@ security:
             provider: app_user_provider
             # Refuse la connexion tant que l'email n'est pas vérifié.
             user_checker: App\Security\UserChecker
+            # Token lu dans l'en-tête `Authorization: Bearer <token>`, sinon dans le cookie BEARER.
+            jwt: ~
+            # Échange un refresh token contre un nouveau JWT.
+            refresh_jwt:
+                check_path: gesdinet_jwt_refresh_token
+            # Plusieurs authenticators : préciser lequel répond 401 aux requêtes anonymes.
+            entry_point: jwt
+            # Révoque le refresh token et efface les deux cookies. Un JWT copié avant reste valable jusqu'à son expiration.
+            logout:
+                path: api_logout
+                delete_cookies:
+                    # Mêmes attributs que dans lexik_jwt_authentication.yaml.
+                    BEARER: { path: /, secure: true, samesite: lax }
 
     # Les règles d'accès sont portées par les opérations API Platform (`security:`), au plus près de la ressource.
     access_control: []
@@ -58,5 +81,5 @@ when@test:
         firewalls:
             main:
                 provider: all_users
-                # Tests uniquement : HTTP Basic pour jouer un rôle sans attendre le JWT (#37).
+                # Tests uniquement : HTTP Basic pour jouer un rôle sans passer par le login.
                 http_basic: ~
