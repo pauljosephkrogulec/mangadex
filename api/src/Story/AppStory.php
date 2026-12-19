@@ -11,6 +11,7 @@ use App\Factory\GenreFactory;
 use App\Factory\PageFactory;
 use App\Factory\SeriesFactory;
 use App\Factory\TagFactory;
+use App\Factory\UserFactory;
 use Zenstruck\Foundry\Story;
 
 /**
@@ -24,6 +25,11 @@ final class AppStory extends Story
 
     public function build(): void
     {
+        // Comptes de connexion, mot de passe : UserFactory::DEFAULT_PASSWORD. `unverified` doit être refusé au login.
+        UserFactory::new()->verified()->admin()->create(['username' => 'admin', 'email' => 'admin@example.com']);
+        UserFactory::new()->verified()->create(['username' => 'reader', 'email' => 'reader@example.com']);
+        UserFactory::createOne(['username' => 'unverified', 'email' => 'unverified@example.com']);
+
         GenreFactory::createSequence(array_map(static fn (string $name): array => ['name' => $name], self::GENRES));
         TagFactory::createSequence(array_map(static fn (string $name): array => ['name' => $name], self::TAGS));
         AuthorFactory::createMany(20);

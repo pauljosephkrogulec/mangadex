@@ -46,7 +46,14 @@ Le dépôt et les images ne contiennent aucun secret (voir `configuration.md`).
   | `DATABASE_URL` | URL **pooled** de la branche Neon `staging` |
   | `DEFAULT_URI` | URL du front de staging (voir ci-dessous) |
   | `TRUSTED_PROXIES` | `REMOTE_ADDR` |
+  | `CORS_ALLOW_ORIGIN` | Regex de l'URL du front de staging, ex. `^https://mangadex-web-git-dev-<équipe>\.vercel\.app$`. Sert aussi à la protection CSRF |
+  | `JWT_SECRET_KEY` | `/etc/secrets/private.pem` |
+  | `JWT_PUBLIC_KEY` | `/etc/secrets/public.pem` |
+  | `JWT_PASSPHRASE` | Contenu du fichier `passphrase`, propre au staging |
 
+- **Environment → Secret Files** : `private.pem` et `public.pem`, générés comme indiqué dans [configuration.md](configuration.md#clés-jwt).
+  Render les monte dans `/etc/secrets/`, lisibles par le groupe `1000`, celui de l'utilisateur `app` de l'image.
+  Sans ces clés, l'API démarre et `/api/health` répond, mais le login échoue.
 - *Settings → Health Check Path* : `/api/health`.
 - *Settings → Auto-Deploy* : **No**. C'est le workflow qui déploie, après les migrations.
 - *Settings → Deploy Hook* : copie l'URL, elle servira de secret GitHub.
@@ -117,7 +124,9 @@ Mêmes réglages que le staging, avec ces différences :
 - **Variables d'environnement** :
   - `APP_SECRET` : une valeur **différente** de celle du staging ;
   - `DATABASE_URL` : l'URL pooled de la branche Neon **`main`** ;
-  - `DEFAULT_URI` : l'URL de prod Vercel.
+  - `DEFAULT_URI` : l'URL de prod Vercel ;
+  - `CORS_ALLOW_ORIGIN` : la regex de l'URL de prod Vercel ;
+  - `JWT_PASSPHRASE` et les Secret Files `private.pem` / `public.pem` : une paire **différente** de celle du staging. Sinon, un JWT émis en staging serait accepté en prod.
 - **Projet / environnement Render** : de préférence séparé du staging, par exemple `mangadex-prod` / `production`.
 - Health check `/api/health`, Auto-Deploy **No**. Copie le **Deploy Hook**.
 

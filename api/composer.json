@@ -14,6 +14,8 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.8",
+        "gesdinet/jwt-refresh-token-bundle": "^3.2",
+        "lexik/jwt-authentication-bundle": "^3.2",
         "nelmio/cors-bundle": "^2.6",
         "symfony/clock": "8.1.*",
         "symfony/console": "8.1.*",

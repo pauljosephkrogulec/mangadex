@@ -38,6 +38,11 @@ final class UserFactory extends PersistentObjectFactory
         return $this->with(['verified' => true]);
     }
 
+    public function admin(): self
+    {
+        return $this->with(['roles' => ['ROLE_ADMIN']]);
+    }
+
     /**
      * @return array<string, mixed>
      */

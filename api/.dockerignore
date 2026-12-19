@@ -5,6 +5,8 @@
 /.env.local
 /.env.local.php
 /.env.*.local
+# Clés JWT locales : jamais dans l'image.
+/config/jwt/*.pem
 /.php-cs-fixer.cache
 /.phpunit.cache
 /Dockerfile

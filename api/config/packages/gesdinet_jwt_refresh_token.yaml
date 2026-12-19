@@ -1,0 +1,22 @@
+# Refresh tokens (issue #37) : prolongent la connexion sans redemander le mot de passe, et sont révocables en base.
+gesdinet_jwt_refresh_token:
+    refresh_token_class: App\Entity\RefreshToken
+    ttl: 2592000 # 30 jours, repartent à chaque renouvellement
+
+    # Rotation : chaque renouvellement consomme le token présenté et en donne un nouveau.
+    single_use: true
+
+    # Un token déjà consommé qui réapparaît a sans doute été volé : toute la session est révoquée.
+    reuse_detection: true
+
+    # Seule l'empreinte est en base : une fuite de la table ne donne aucun token utilisable.
+    hash_tokens:
+        accept_stored_in_the_clear: false
+
+    # Plus strict que le JWT : seule l'API en a besoin, jamais depuis un autre site.
+    cookie:
+        enabled: true
+        same_site: strict
+        path: /api
+        http_only: true
+        secure: true
