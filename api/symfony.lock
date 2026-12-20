@@ -330,6 +330,9 @@
             "config/routes/web_profiler.yaml"
         ]
     },
+    "twig/extra-bundle": {
+        "version": "v3.32.0"
+    },
     "zenstruck/foundry": {
         "version": "2.17",
         "recipe": {
