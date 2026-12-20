@@ -1,0 +1,16 @@
+# Limites de requêtes (issue #42). Chaque opération API Platform choisit les siennes dans `extraProperties`
+# (App\RateLimiter\RateLimitProvider). Celle du login est dans security.yaml (`login_throttling`).
+# Compteurs dans le cache `cache.rate_limiter` : propres à chaque serveur, remis à zéro à chaque déploiement.
+# Doc : https://symfony.com/doc/current/rate_limiter.html
+framework:
+    rate_limiter:
+        # Par IP : large, car plusieurs personnes peuvent partager la même (entreprise, opérateur mobile, proxy).
+        registration: { policy: sliding_window, limit: 20, interval: '1 hour' }
+        password_forgot_ip: { policy: sliding_window, limit: 20, interval: '1 hour' }
+        search: { policy: sliding_window, limit: 60, interval: '1 minute' }
+
+        # Par adresse visée : évite d'inonder une boîte mail, même depuis plusieurs IP.
+        password_forgot_email: { policy: sliding_window, limit: 3, interval: '1 hour' }
+
+        # Par compte : cette route vérifie un mot de passe, une session volée ne doit pas permettre de le deviner.
+        email_change: { policy: sliding_window, limit: 5, interval: '1 hour' }

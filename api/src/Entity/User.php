@@ -8,6 +8,8 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Post;
 use App\Entity\Trait\Timestampable;
 use App\Entity\Trait\UuidV7Id;
+use App\RateLimiter\RateLimitKey;
+use App\RateLimiter\RateLimitProvider;
 use App\Repository\UserRepository;
 use App\State\UserRegistrationProcessor;
 use Doctrine\DBAL\Types\Types;
@@ -36,6 +38,7 @@ use Symfony\Component\Validator\Constraints as Assert;
             // Le mot de passe en clair n'est exigé qu'à l'inscription.
             validationContext: ['groups' => ['Default', 'user:register']],
             processor: UserRegistrationProcessor::class,
+            extraProperties: [RateLimitProvider::LIMITS => ['registration' => RateLimitKey::Ip]],
         ),
     ],
     normalizationContext: ['groups' => ['common:read', 'user:read']],

@@ -7,6 +7,8 @@ namespace App\ApiResource;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Post;
 use App\Entity\User;
+use App\RateLimiter\RateLimitKey;
+use App\RateLimiter\RateLimitProvider;
 use App\Security\AccessRule;
 use App\State\EmailChangeConfirmProcessor;
 use App\State\EmailChangeRequestProcessor;
@@ -28,6 +30,7 @@ use Symfony\Component\Validator\Constraints as Assert;
         validationContext: ['groups' => ['email:request']],
         output: false,
         processor: EmailChangeRequestProcessor::class,
+        extraProperties: [RateLimitProvider::LIMITS => ['email_change' => RateLimitKey::User]],
     ),
     // Connexion exigée : si la nouvelle adresse est celle d'un inconnu (faute de frappe), le lien
     // qu'il reçoit ne lui permet pas de s'approprier le compte.

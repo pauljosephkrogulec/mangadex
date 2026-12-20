@@ -7,6 +7,8 @@ namespace App\ApiResource;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Post;
 use App\Entity\User;
+use App\RateLimiter\RateLimitKey;
+use App\RateLimiter\RateLimitProvider;
 use App\State\PasswordForgotProcessor;
 use App\State\PasswordResetProcessor;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -24,6 +26,10 @@ use Symfony\Component\Validator\Constraints as Assert;
         validationContext: ['groups' => ['password:forgot']],
         output: false,
         processor: PasswordForgotProcessor::class,
+        extraProperties: [RateLimitProvider::LIMITS => [
+            'password_forgot_ip' => RateLimitKey::Ip,
+            'password_forgot_email' => RateLimitKey::Email,
+        ]],
     ),
     new Post(
         uriTemplate: '/password/reset',
@@ -36,11 +42,14 @@ use Symfony\Component\Validator\Constraints as Assert;
 ])]
 final class PasswordReset
 {
+    /** Normalisée comme dans User::setEmail() : sinon changer la casse contournerait la limite par adresse. */
     #[Assert\NotBlank(groups: ['password:forgot'])]
     #[Assert\Email(groups: ['password:forgot'])]
     #[Assert\Length(max: 180, groups: ['password:forgot'])]
     #[Groups(['password:forgot'])]
-    public string $email = '';
+    public string $email = '' {
+        set => mb_strtolower(mb_trim($value));
+    }
 
     /** Paramètre `token` du lien reçu par email. */
     #[Assert\NotBlank(groups: ['password:reset'])]

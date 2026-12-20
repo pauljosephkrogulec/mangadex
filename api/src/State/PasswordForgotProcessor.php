@@ -26,8 +26,7 @@ final readonly class PasswordForgotProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): null
     {
-        // Même normalisation que User::setEmail().
-        $this->bus->dispatch(new RequestPasswordReset(mb_strtolower(mb_trim($data->email)), $this->translator->getLocale()));
+        $this->bus->dispatch(new RequestPasswordReset($data->email, $this->translator->getLocale()));
 
         return null;
     }
