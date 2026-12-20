@@ -8,3 +8,30 @@ verify_email:
         %url%
 
         It expires in 24 hours. If you did not sign up, please ignore this email.
+# Account (issue #41)
+reset_password:
+    subject: 'Reset your password'
+    body: |
+        Hello %username%,
+
+        To choose a new password, open this link:
+        %url%
+
+        It expires in 1 hour and works only once. If you did not ask for this, ignore this email: your password will not change.
+change_email:
+    subject: 'Confirm your new email address'
+    body: |
+        Hello %username%,
+
+        To use this address with your Manga Reader account, log in then open this link:
+        %url%
+
+        It expires in 1 hour. If you did not ask for this, please ignore this email.
+change_email_notice:
+    subject: 'Email address change requested'
+    body: |
+        Hello %username%,
+
+        Someone asked to replace the address of your Manga Reader account with %email%.
+
+        If it was you, there is nothing to do here. Otherwise, reset your password now with "forgot password": the request will be cancelled.

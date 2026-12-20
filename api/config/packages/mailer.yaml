@@ -1,4 +1,4 @@
-# Mailer (issue #36) : envoi synchrone tant que Messenger n'est pas installé.
+# Mailer (issue #36). Les emails passent par Messenger (messenger.yaml, issue #41) et partent en arrière-plan.
 # Doc : https://symfony.com/doc/current/mailer.html
 framework:
     mailer:

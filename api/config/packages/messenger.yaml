@@ -1,0 +1,22 @@
+# Messenger (issue #41) : les emails partent en arrière-plan, la requête n'attend pas le serveur SMTP.
+# Un worker doit tourner (`messenger:consume async`) : service `worker` de compose.override.yaml en dev.
+# Doc : https://symfony.com/doc/current/messenger.html
+framework:
+    messenger:
+        # Après 3 nouvelles tentatives, le message est mis de côté : `messenger:failed:show` / `messenger:failed:retry`.
+        failure_transport: failed
+
+        transports:
+            async: '%env(MESSENGER_TRANSPORT_DSN)%'
+            failed: 'doctrine://default?queue_name=failed&auto_setup=0'
+
+        routing:
+            Symfony\Component\Mailer\Messenger\SendEmailMessage: async
+            App\Message\RequestPasswordReset: async
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                # Traité tout de suite : les tests voient les emails sans worker (routage : MessageRoutingTest).
+                async: 'sync://'

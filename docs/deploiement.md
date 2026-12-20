@@ -46,6 +46,7 @@ Le dépôt et les images ne contiennent aucun secret (voir `configuration.md`).
   | `DATABASE_URL` | URL **pooled** de la branche Neon `staging` |
   | `DEFAULT_URI` | URL du front de staging (voir ci-dessous) |
   | `TRUSTED_PROXIES` | `REMOTE_ADDR` |
+  | `MESSENGER_TRANSPORT_DSN` | `sync://` : aucun worker sur le plan gratuit, les emails partent pendant la requête |
   | `CORS_ALLOW_ORIGIN` | Regex de l'URL du front de staging, ex. `^https://mangadex-web-git-dev-<équipe>\.vercel\.app$`. Sert aussi à la protection CSRF |
   | `JWT_SECRET_KEY` | `/etc/secrets/private.pem` |
   | `JWT_PUBLIC_KEY` | `/etc/secrets/public.pem` |

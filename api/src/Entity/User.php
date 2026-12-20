@@ -48,6 +48,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Timesta
     use Timestampable;
     use UuidV7Id;
 
+    public const int PASSWORD_MIN_LENGTH = 8;
+
     /**
      * Borne haute : hasher un mot de passe de plusieurs Mo coûte cher (déni de service).
      */
@@ -71,7 +73,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Timesta
      * Mot de passe en clair, jamais persisté : hashé puis effacé par UserRegistrationProcessor.
      */
     #[Assert\NotBlank(groups: ['user:register'])]
-    #[Assert\Length(min: 8, max: self::PASSWORD_MAX_LENGTH, groups: ['user:register'])]
+    #[Assert\Length(min: self::PASSWORD_MIN_LENGTH, max: self::PASSWORD_MAX_LENGTH, groups: ['user:register'])]
     #[Groups(['user:register'])]
     private ?string $plainPassword = null;
 

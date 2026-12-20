@@ -13,6 +13,9 @@ use App\Security\Voter\SeriesVoter;
  */
 final class AccessRule
 {
+    /** Tout compte connecté, pour agir sur lui-même (#41). */
+    public const string USER = "is_granted('ROLE_USER')";
+
     /** Auteurs, genres et tags : vocabulaire commun du catalogue, géré par les modérateurs (et les administrateurs). */
     public const string MODERATOR = "is_granted('ROLE_MODERATOR')";
 
