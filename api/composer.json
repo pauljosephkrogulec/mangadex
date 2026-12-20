@@ -38,7 +38,9 @@
         "symfony/twig-bundle": "8.1.*",
         "symfony/uid": "8.1.*",
         "symfony/validator": "8.1.*",
-        "symfony/yaml": "8.1.*"
+        "symfony/yaml": "8.1.*",
+        "twig/cssinliner-extra": "^3.26",
+        "twig/extra-bundle": "^3.32"
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^4.3",

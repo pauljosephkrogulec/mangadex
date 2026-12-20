@@ -36,7 +36,7 @@ Ce document liste les variables d'environnement du projet et indique où chacune
 | `PORT` | Port qu'utilise Render pour joindre le service | non | — | — | Render : `8080` |
 | `REDIS_URL` | Redis : cache, locks, transport Messenger | **oui** (si mot de passe) | `compose.yaml` (`redis://redis:6379`) | — | à définir avec #47 / #51 / #58 |
 | `MESSENGER_TRANSPORT_DSN` | File d'attente Messenger (emails, #41) | non | `api/.env` (table `messenger_messages`), lue par le service `worker` | `sync://` (`messenger.yaml`) | Render : `sync://` tant qu'aucun worker n'y tourne |
-| `MAILER_DSN` | Transport des mails | **oui** | `compose.override.yaml` (Mailpit) | — | à définir avec #43 |
+| `MAILER_DSN` | Transport des mails | **oui** | `compose.override.yaml` (Mailpit) | — | Render : DSN du fournisseur d'envoi, propre à chaque environnement (voir [deploiement.md](deploiement.md)). Sans elle, aucun email ne part |
 | `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET` | Stockage objet compatible S3 | non | `compose.yaml` (RustFS, bucket `mangadex`) | — | à définir avec #46 |
 | `S3_ACCESS_KEY` / `S3_SECRET_KEY` | Identifiants S3 | **oui** | `compose.yaml` | — | à définir avec #46 |
 | `MERCURE_URL` | URL du hub pour publier depuis PHP (réseau interne) | non | `compose.yaml` (`http://mercure/.well-known/mercure`) | — | à définir avec #52 |

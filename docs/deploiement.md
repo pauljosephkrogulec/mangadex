@@ -47,6 +47,8 @@ Le dépôt et les images ne contiennent aucun secret (voir `configuration.md`).
   | `DEFAULT_URI` | URL du front de staging (voir ci-dessous) |
   | `TRUSTED_PROXIES` | `REMOTE_ADDR` |
   | `MESSENGER_TRANSPORT_DSN` | `sync://` : aucun worker sur le plan gratuit, les emails partent pendant la requête |
+  | `MAILER_DSN` | DSN du fournisseur d'envoi. Vérifier que Render autorise les ports SMTP sur le plan gratuit, sinon prendre un fournisseur avec API HTTP ([liste](https://symfony.com/doc/current/mailer.html#using-a-3rd-party-transport)) |
+  | `MAILER_FROM` | Expéditeur, sur une adresse validée chez ce fournisseur |
   | `CORS_ALLOW_ORIGIN` | Regex de l'URL du front de staging, ex. `^https://mangadex-web-git-dev-<équipe>\.vercel\.app$`. Sert aussi à la protection CSRF |
   | `JWT_SECRET_KEY` | `/etc/secrets/private.pem` |
   | `JWT_PUBLIC_KEY` | `/etc/secrets/public.pem` |

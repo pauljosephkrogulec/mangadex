@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace App\MessageHandler;
 
 use App\Entity\User;
+use App\Mailer\AccountMailer;
 use App\Message\RequestPasswordReset;
 use App\Repository\UserRepository;
 use App\Security\AccountTokenManager;
-use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Symfony\Component\Mime\Address;
-use Symfony\Component\Mime\Email;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Envoie le lien de réinitialisation si l'adresse a un compte (issue #41), sinon ne fait rien.
@@ -26,8 +23,7 @@ final readonly class RequestPasswordResetHandler
     public function __construct(
         private UserRepository $users,
         private AccountTokenManager $tokens,
-        private MailerInterface $mailer,
-        private TranslatorInterface $translator,
+        private AccountMailer $mailer,
     ) {
     }
 
@@ -38,12 +34,6 @@ final readonly class RequestPasswordResetHandler
             return;
         }
 
-        $this->mailer->send(new Email()
-            ->to(new Address($message->email, (string) $user->getUsername()))
-            ->subject($this->translator->trans('reset_password.subject', domain: 'emails', locale: $message->locale))
-            ->text($this->translator->trans('reset_password.body', [
-                '%username%' => $user->getUsername(),
-                '%url%' => $this->tokens->createLink(AccountTokenManager::RESET_PASSWORD, $user),
-            ], 'emails', $message->locale)));
+        $this->mailer->sendPasswordReset($user, $this->tokens->createLink(AccountTokenManager::RESET_PASSWORD, $user), $message->locale);
     }
 }

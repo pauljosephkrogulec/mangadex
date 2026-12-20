@@ -6,14 +6,12 @@ namespace App\Security;
 
 use App\Entity\User;
 use App\Exception\BusinessRuleViolationException;
+use App\Mailer\AccountMailer;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Exception\SignedUriException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
-use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
-use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -31,7 +29,7 @@ final readonly class EmailVerifier
     public function __construct(
         private UriSigner $uriSigner,
         private UrlGeneratorInterface $urlGenerator,
-        private MailerInterface $mailer,
+        private AccountMailer $mailer,
         private TranslatorInterface $translator,
         private UserRepository $users,
         private EntityManagerInterface $entityManager,
@@ -46,13 +44,7 @@ final readonly class EmailVerifier
         ], UrlGeneratorInterface::ABSOLUTE_URL);
         $signedUrl = $this->uriSigner->sign($url, new \DateInterval(self::LIFETIME));
 
-        $this->mailer->send(new Email()
-            ->to(new Address((string) $user->getEmail(), (string) $user->getUsername()))
-            ->subject($this->translator->trans('verify_email.subject', domain: 'emails'))
-            ->text($this->translator->trans('verify_email.body', [
-                '%username%' => $user->getUsername(),
-                '%url%' => $signedUrl,
-            ], 'emails')));
+        $this->mailer->sendVerification($user, $signedUrl);
     }
 
     /**
