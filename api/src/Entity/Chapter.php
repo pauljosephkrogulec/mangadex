@@ -15,6 +15,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
+use App\Entity\Trait\Owned;
 use App\Entity\Trait\Timestampable;
 use App\Entity\Trait\UuidV7Id;
 use App\Enum\ChapterStatus;
@@ -50,16 +51,17 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
             'order[publishedAt]' => new QueryParameter(filter: new SortFilter(), property: 'publishedAt'),
         ]),
         new Get(),
-        new Post(security: AccessRule::ADMIN),
-        new Patch(security: AccessRule::ADMIN),
-        new Delete(security: AccessRule::ADMIN),
+        new Post(security: AccessRule::UPLOADER),
+        new Patch(security: AccessRule::CHAPTER_EDIT),
+        new Delete(security: AccessRule::CHAPTER_DELETE),
     ],
     normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'chapter:read']],
     denormalizationContext: ['groups' => ['chapter:write']],
     order: ['publishedAt' => 'DESC'],
 )]
-class Chapter implements TimestampableInterface
+class Chapter implements OwnableInterface, TimestampableInterface
 {
+    use Owned;
     use Timestampable;
     use UuidV7Id;
 

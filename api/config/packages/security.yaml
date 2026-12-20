@@ -9,6 +9,12 @@ security:
         Symfony\Component\Security\Core\User\InMemoryUser: 'auto'
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
+    # Chaque rôle inclut le précédent (issue #38, matrice des droits : docs/autorisations.md).
+    role_hierarchy:
+        ROLE_UPLOADER: ROLE_USER
+        ROLE_MODERATOR: ROLE_UPLOADER
+        ROLE_ADMIN: ROLE_MODERATOR
+
     # Comptes en base (issue #36), retrouvés par leur username.
     providers:
         app_user_provider:
@@ -73,6 +79,7 @@ when@test:
                 memory:
                     users:
                         admin: { password: admin, roles: ['ROLE_ADMIN'] }
+                        moderator: { password: moderator, roles: ['ROLE_MODERATOR'] }
                         reader: { password: reader, roles: ['ROLE_USER'] }
             # Comptes en mémoire d'abord, puis ceux en base créés par les tests.
             all_users:

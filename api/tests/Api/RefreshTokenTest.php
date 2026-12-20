@@ -35,7 +35,7 @@ final class RefreshTokenTest extends WebTestCase
         self::assertResponseStatusCodeSame(204);
         self::assertNotSame($refreshToken, $this->refreshCookie($client));
 
-        // Le nouveau cookie JWT authentifie : 403 (pas administrateur), et non 401.
+        // Le nouveau cookie JWT authentifie : 403 (pas modérateur), et non 401.
         $client->request('POST', '/api/genres', server: [
             'HTTP_ACCEPT' => 'application/ld+json',
             'CONTENT_TYPE' => 'application/ld+json',

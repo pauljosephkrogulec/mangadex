@@ -14,8 +14,8 @@ trait ApiTestHelpers
     /**
      * Langue explicite : sans elle, Request::create() envoie `Accept-Language: en-us`.
      *
-     * @param 'admin'|'reader'|null $as
-     * @param array<mixed>|null     $body
+     * @param array<mixed>|null $body
+     * @param string|null       $as   compte dont le mot de passe est aussi le username
      *
      * @return array<mixed>
      */

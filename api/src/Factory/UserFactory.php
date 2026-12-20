@@ -38,6 +38,16 @@ final class UserFactory extends PersistentObjectFactory
         return $this->with(['verified' => true]);
     }
 
+    public function uploader(): self
+    {
+        return $this->with(['roles' => ['ROLE_UPLOADER']]);
+    }
+
+    public function moderator(): self
+    {
+        return $this->with(['roles' => ['ROLE_MODERATOR']]);
+    }
+
     public function admin(): self
     {
         return $this->with(['roles' => ['ROLE_ADMIN']]);

@@ -189,7 +189,7 @@ final class LoginTest extends WebTestCase
     }
 
     /**
-     * Opération réservée aux administrateurs.
+     * Opération réservée aux modérateurs.
      */
     private function createGenre(KernelBrowser $client, ?string $token = null): void
     {

@@ -126,7 +126,7 @@ final class RegistrationTest extends WebTestCase
 
         $this->requestAs($client, 'guts', UserFactory::DEFAULT_PASSWORD);
 
-        // Authentifié (pas 401) mais pas administrateur : l'écriture du catalogue reste interdite.
+        // Authentifié (pas 401) mais pas modérateur : l'écriture du catalogue reste interdite.
         self::assertResponseStatusCodeSame(403);
     }
 
@@ -141,7 +141,7 @@ final class RegistrationTest extends WebTestCase
     }
 
     /**
-     * Opération réservée aux administrateurs : 401 si l'authentification échoue, 403 sinon.
+     * Opération réservée aux modérateurs : 401 si l'authentification échoue, 403 sinon.
      */
     private function requestAs(KernelBrowser $client, string $username, string $password): void
     {

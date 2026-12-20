@@ -17,7 +17,7 @@ use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
 /**
- * Écriture du catalogue (issue #31) : CRUD réservé aux administrateurs, validation en 422.
+ * Écriture du catalogue (issue #31) : CRUD par un administrateur, validation en 422. Droits par rôle : CatalogAuthorizationTest.
  */
 final class CatalogWriteTest extends WebTestCase
 {
@@ -197,7 +197,7 @@ final class CatalogWriteTest extends WebTestCase
      * @param array<string, mixed>|null $payload
      */
     #[DataProvider('writeOperations')]
-    public function testReaderWithoutAdminRoleGets403(string $method, string $uri, ?array $payload): void
+    public function testReaderGets403(string $method, string $uri, ?array $payload): void
     {
         $client = self::createClient();
 

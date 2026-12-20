@@ -10,14 +10,16 @@ use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
 use App\Entity\Chapter;
 use App\Entity\Page;
+use App\Entity\User;
 use App\Enum\ChapterStatus;
 use Doctrine\ORM\QueryBuilder;
+use Symfony\Bridge\Doctrine\Types\UuidType;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
- * Brouillons et chapitres programmés ne sont visibles que des administrateurs, ainsi que leurs pages
- * (issue #31) : ailleurs, ils répondent 404 comme s'ils n'existaient pas. Les règles plus fines
- * (auteur de l'upload, modérateurs) arrivent avec les Voters de #38.
+ * Brouillons et chapitres programmés, ainsi que leurs pages, ne sont visibles que des modérateurs et de
+ * l'uploader propriétaire (issues #31 et #38) : ailleurs, ils répondent 404 comme s'ils n'existaient pas.
+ * En SQL plutôt que dans un Voter : filtrer une liste déjà chargée fausserait la pagination et le total.
  */
 final readonly class PublishedChapterExtension implements QueryCollectionExtensionInterface, QueryItemExtensionInterface
 {
@@ -38,7 +40,7 @@ final readonly class PublishedChapterExtension implements QueryCollectionExtensi
 
     private function onlyPublished(QueryBuilder $queryBuilder, QueryNameGeneratorInterface $queryNameGenerator, string $resourceClass): void
     {
-        if (!\in_array($resourceClass, [Chapter::class, Page::class], true) || $this->security->isGranted('ROLE_ADMIN')) {
+        if (!\in_array($resourceClass, [Chapter::class, Page::class], true) || $this->security->isGranted('ROLE_MODERATOR')) {
             return;
         }
 
@@ -50,8 +52,17 @@ final readonly class PublishedChapterExtension implements QueryCollectionExtensi
         }
 
         $status = $queryNameGenerator->generateParameterName('status');
-        $queryBuilder
-            ->andWhere(\sprintf('%s.status = :%s', $alias, $status))
-            ->setParameter($status, ChapterStatus::Published);
+        $visible = \sprintf('%s.status = :%s', $alias, $status);
+        $queryBuilder->setParameter($status, ChapterStatus::Published);
+
+        $user = $this->security->getUser();
+        if ($user instanceof User && $this->security->isGranted('ROLE_UPLOADER')) {
+            $owner = $queryNameGenerator->generateParameterName('owner');
+            $visible .= \sprintf(' OR %s.owner = :%s', $alias, $owner);
+            $queryBuilder->setParameter($owner, $user->getId(), UuidType::NAME);
+        }
+
+        // andWhere() met la condition entre parenthèses : le OR ne contourne pas les autres filtres.
+        $queryBuilder->andWhere($visible);
     }
 }
