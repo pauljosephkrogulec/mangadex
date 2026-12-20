@@ -54,13 +54,13 @@ use Symfony\Component\Validator\Constraints as Assert;
             'order[year]' => new QueryParameter(filter: new SortFilter(nullsComparison: OrderFilterInterface::NULLS_ALWAYS_LAST), property: 'year'),
             'order[createdAt]' => new QueryParameter(filter: new SortFilter(), property: 'createdAt'),
         ]),
-        new Get(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'series:read', 'series:item']]),
-        new Post(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'series:read', 'series:item']], security: AccessRule::UPLOADER),
-        new Patch(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'series:read', 'series:item']], security: AccessRule::SERIES_EDIT),
+        new Get(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'owner:read', 'series:read', 'series:item']]),
+        new Post(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'owner:read', 'series:read', 'series:item']], security: AccessRule::UPLOADER),
+        new Patch(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'owner:read', 'series:read', 'series:item']], security: AccessRule::SERIES_EDIT),
         new Delete(security: AccessRule::SERIES_DELETE),
     ],
     // Liste : champs essentiels ; fiche (Get) : synopsis, titres alternatifs, auteurs, artistes et tags en plus.
-    normalizationContext: ['groups' => ['common:read', 'series:read']],
+    normalizationContext: ['groups' => ['common:read', 'owner:read', 'series:read']],
     denormalizationContext: ['groups' => ['series:write']],
     order: ['createdAt' => 'DESC'],
 )]

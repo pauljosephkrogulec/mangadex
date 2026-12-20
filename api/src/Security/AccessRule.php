@@ -9,7 +9,7 @@ use App\Security\Voter\SeriesVoter;
 
 /**
  * Expressions `security:` partagées par les opérations API Platform (issues #31 et #38).
- * Matrice des droits : docs/autorisations.md. Les expressions métier arrivent avec #39.
+ * Matrice des droits : docs/autorisations.md.
  */
 final class AccessRule
 {
@@ -27,6 +27,9 @@ final class AccessRule
 
     /** Écrire une page, c'est modifier son chapitre. */
     public const string PAGE_WRITE = "is_granted('".ChapterVoter::EDIT."', object.getChapter())";
+
+    /** Voir le propriétaire d'un contenu : lui-même et les modérateurs (#39). */
+    public const string OWNER_VIEW = "is_granted('ROLE_MODERATOR') or object.isOwnedBy(user)";
 
     private function __construct()
     {

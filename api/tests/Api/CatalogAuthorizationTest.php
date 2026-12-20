@@ -31,10 +31,10 @@ final class CatalogAuthorizationTest extends WebTestCase
         $alice = $this->createUploader('alice');
         $bob = $this->createUploader('bob');
 
-        // `owner` n'est pas un champ de l'API : impossible de créer au nom d'un autre.
+        // `owner` est en lecture seule : impossible de créer au nom d'un autre.
         $series = $this->request($client, 'POST', '/api/series', ['title' => 'Berserk', 'owner' => '/api/users/'.$bob->getId()], as: 'alice');
         self::assertResponseStatusCodeSame(201);
-        self::assertArrayNotHasKey('owner', $series);
+        self::assertSame('alice', self::ownerOf($series));
 
         $this->request($client, 'POST', '/api/chapters', ['series' => $series['@id'], 'number' => '1', 'language' => 'fr'], as: 'alice');
         self::assertResponseStatusCodeSame(201);
@@ -65,6 +65,50 @@ final class CatalogAuthorizationTest extends WebTestCase
 
         $this->request($client, 'DELETE', $uri, as: 'alice');
         self::assertResponseStatusCodeSame(204);
+    }
+
+    public function testChapterCannotBeMovedToAnotherSeries(): void
+    {
+        $client = self::createClient();
+        $chapter = ChapterFactory::createOne(['title' => 'Ancien titre', 'owner' => $this->createUploader('alice')]);
+        $seriesId = $chapter->getSeries()->getId()?->toRfc4122();
+        $otherSeries = SeriesFactory::createOne();
+
+        // Toute la requête est refusée : le titre ne change pas non plus.
+        $data = $this->request($client, 'PATCH', '/api/chapters/'.$chapter->getId(), [
+            'title' => 'Nouveau titre',
+            'series' => '/api/series/'.$otherSeries->getId(),
+        ], as: 'alice');
+        self::assertResponseStatusCodeSame(400);
+        self::assertIsString($data['detail']);
+        self::assertStringContainsString('series', $data['detail']);
+
+        self::assertSame(
+            ['title' => 'Ancien titre', 'series_id' => $seriesId],
+            self::getContainer()->get(EntityManagerInterface::class)->getConnection()->fetchAssociative(
+                'SELECT title, series_id FROM chapter WHERE id = ?',
+                [$chapter->getId()?->toRfc4122()],
+            ),
+        );
+    }
+
+    public function testUploaderCanRevertTheirPublishedChapterToDraft(): void
+    {
+        $client = self::createClient();
+        $uri = '/api/chapters/'.ChapterFactory::createOne(['owner' => $this->createUploader('alice')])->getId();
+
+        $this->request($client, 'GET', $uri);
+        self::assertResponseIsSuccessful();
+
+        $this->request($client, 'PATCH', $uri, ['status' => 'draft'], as: 'alice');
+        self::assertResponseIsSuccessful();
+
+        $data = $this->request($client, 'GET', $uri, as: 'alice');
+        self::assertResponseIsSuccessful();
+        self::assertSame('draft', $data['status']);
+
+        $this->request($client, 'GET', $uri);
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testUploaderCannotTouchTheContentOfAnother(): void
@@ -162,6 +206,46 @@ final class CatalogAuthorizationTest extends WebTestCase
         }
     }
 
+    public function testOwnerIsVisibleToThemselvesAndModeratorsOnly(): void
+    {
+        $client = self::createClient();
+        $alice = $this->createUploader('alice');
+        $this->createUploader('bob');
+        $series = SeriesFactory::createOne(['owner' => $alice]);
+        $chapter = ChapterFactory::createOne(['series' => $series, 'owner' => $alice]);
+
+        foreach (['/api/series' => $series, '/api/chapters' => $chapter] as $collection => $content) {
+            foreach (['alice' => true, 'moderator' => true, 'bob' => false, 'reader' => false, '' => false] as $username => $visible) {
+                $as = '' === $username ? null : $username;
+                $item = $this->request($client, 'GET', $collection.'/'.$content->getId(), as: $as);
+                $list = $this->request($client, 'GET', $collection, as: $as);
+
+                foreach ([$item, self::firstOf($list, 'member')] as $data) {
+                    self::assertResponseIsSuccessful();
+                    if (!$visible) {
+                        self::assertArrayNotHasKey('owner', $data, $collection.' '.$username);
+                        continue;
+                    }
+                    self::assertSame('alice', self::ownerOf($data));
+                    self::assertStringNotContainsString((string) $alice->getEmail(), json_encode($data, \JSON_THROW_ON_ERROR));
+                }
+            }
+        }
+    }
+
+    public function testOwnerVisibilityIsDecidedForEachItemOfAList(): void
+    {
+        $client = self::createClient();
+        ChapterFactory::createOne(['title' => 'Alice', 'owner' => $this->createUploader('alice')]);
+        ChapterFactory::createOne(['title' => 'Bob', 'owner' => $this->createUploader('bob')]);
+        ChapterFactory::createOne(['title' => 'Personne']);
+
+        $data = $this->request($client, 'GET', '/api/chapters', as: 'alice');
+
+        self::assertCount(3, self::column($data, 'title'));
+        self::assertCount(1, self::column($data, 'owner'));
+    }
+
     public function testOwnDraftsStillRespectTheOtherFilters(): void
     {
         $client = self::createClient();
@@ -186,6 +270,16 @@ final class CatalogAuthorizationTest extends WebTestCase
             ['owner_id' => null],
             $connection->fetchAssociative('SELECT owner_id FROM chapter WHERE id = ?', [$chapter->getId()?->toRfc4122()]),
         );
+    }
+
+    /**
+     * @param array<mixed> $data
+     */
+    private static function ownerOf(array $data): mixed
+    {
+        self::assertIsArray($data['owner'] ?? null);
+
+        return $data['owner']['username'] ?? null;
     }
 
     /**

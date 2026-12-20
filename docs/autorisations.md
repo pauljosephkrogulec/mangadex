@@ -13,8 +13,10 @@ Valeurs possibles : **oui**, **non**, ou **les siens** (uniquement les objets cr
 | Modifier un chapitre | Non | Les siens | Oui | Oui |
 | Supprimer un chapitre | Non | Les siens | Oui | Oui |
 | Voir un brouillon | Non | Les siens | Oui | Oui |
+| Voir le propriétaire (`owner`) d'une série ou d'un chapitre | Les siens | Les siens | Oui | Oui |
 | Gérer les pages d'un chapitre | Non | Les siens | Oui | Oui |
 | Gérer auteurs, genres et tags | Non | Non | Oui | Oui |
 
-- Un uploader publie ses chapitres directement, sans validation.
+- Un uploader publie ses chapitres directement, sans validation, et peut les repasser en brouillon.
+- La série d'un chapitre est fixée à sa création. Personne ne peut la changer : un `PATCH` qui contient `series` (ou tout autre champ non modifiable) est refusé avec une erreur 400.
 - Si un compte est supprimé, ses séries et ses chapitres restent, sans propriétaire.
