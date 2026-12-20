@@ -2,5 +2,6 @@
 user:
     not_verified: 'Confirme ton adresse email avant de te connecter.'
     verification_link_invalid: 'Ce lien de confirmation est invalide ou a expiré.'
+    account_link_invalid: 'Ce lien est invalide, a expiré ou a déjà été utilisé.'
 csrf:
     cross_origin: 'Cette requête vient d''un site non autorisé.'

@@ -22,6 +22,34 @@ services:
       # Permet à Xdebug de joindre l'IDE sur l'hôte (Linux).
       - host.docker.internal:host-gateway
 
+  # Worker Messenger (#41) : traite la file d'attente (emails). Même image que `php`, construite par ce service.
+  worker:
+    image: mangadex-php
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      # `php` installe vendor/ au premier démarrage.
+      php:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-!ChangeMe!}@database:5432/${POSTGRES_DB:-app}?serverVersion=${POSTGRES_VERSION:-16}&charset=utf8"
+      MAILER_DSN: "smtp://mailpit:1025"
+    volumes:
+      - ./api:/app
+    # Attend les migrations (table messenger_messages). Un worker garde le code en mémoire :
+    # il s'arrête toutes les heures et Docker le relance. Après une modification : `docker compose restart worker`.
+    command:
+      - sh
+      - -c
+      - |
+        until php bin/console doctrine:migrations:up-to-date --quiet; do sleep 5; done
+        exec php bin/console messenger:consume async --time-limit=3600 --memory-limit=128M -v
+    # La sonde de l'image interroge le serveur HTTP, absent ici.
+    healthcheck:
+      disable: true
+
   web:
     build:
       target: dev

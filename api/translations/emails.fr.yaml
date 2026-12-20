@@ -8,3 +8,30 @@ verify_email:
         %url%
 
         Il expire dans 24 heures. Si tu n'es pas à l'origine de cette inscription, ignore cet email.
+# Compte (issue #41)
+reset_password:
+    subject: 'Réinitialise ton mot de passe'
+    body: |
+        Bonjour %username%,
+
+        Pour choisir un nouveau mot de passe, ouvre ce lien :
+        %url%
+
+        Il expire dans 1 heure et ne sert qu'une fois. Si tu n'as rien demandé, ignore cet email : ton mot de passe ne change pas.
+change_email:
+    subject: 'Confirme ta nouvelle adresse email'
+    body: |
+        Bonjour %username%,
+
+        Pour utiliser cette adresse avec ton compte Manga Reader, connecte-toi puis ouvre ce lien :
+        %url%
+
+        Il expire dans 1 heure. Si tu n'as rien demandé, ignore cet email.
+change_email_notice:
+    subject: 'Demande de changement d''adresse email'
+    body: |
+        Bonjour %username%,
+
+        Quelqu'un a demandé à remplacer l'adresse de ton compte Manga Reader par %email%.
+
+        Si c'est toi, tu n'as rien à faire ici. Sinon, réinitialise vite ton mot de passe avec « mot de passe oublié » : la demande sera annulée.

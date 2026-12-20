@@ -27,7 +27,7 @@ Ce document liste les variables d'environnement du projet et indique où chacune
 | `APP_ENV` | Environnement Symfony | non | `dev` (image `frankenphp_dev`) | `test` (phpunit.dist.xml) | `prod` (image `frankenphp_prod`) |
 | `APP_SECRET` | Signature CSRF, cookies, URLs signées | **oui** | `api/.env.dev` | `api/.env.test` | Render, valeur **différente** par environnement |
 | `DATABASE_URL` | Connexion PostgreSQL | **oui** (mot de passe) | `compose.yaml` (service `database`) | workflow `api-tests.yml` | Render : URL **pooled** de la branche Neon |
-| `DEFAULT_URI` | Base des URL générées hors requête (CLI, mails) | non | `api/.env` (`http://localhost`) | `api/.env` | Render : URL publique du front (Vercel) |
+| `DEFAULT_URI` | Base des URL générées hors requête (CLI) et des liens envoyés par mail vers le front | non | `api/.env` (`http://localhost`) | `api/.env` | Render : URL publique du front (Vercel) |
 | `TRUSTED_PROXIES` | Proxys dont on accepte les en-têtes `X-Forwarded-*` | non | vide | vide | Render : `REMOTE_ADDR` |
 | `APP_VERSION` | Version servie par `GET /api/health` | non | `api/.env` (`dev`) | `api/.env` | Injectée au build de l'image (commit en staging, tag en prod) |
 | `CORS_ALLOW_ORIGIN` | Regex des origines autorisées en cross-origin (NelmioCorsBundle) et pour les écritures (protection CSRF, `CrossOriginRequestListener`) | non | `api/.env` (`localhost` / `127.0.0.1`, tout port) | `api/.env` | Render : URL du front (ex. `^https://mangadex\.vercel\.app$`) |
@@ -35,6 +35,7 @@ Ce document liste les variables d'environnement du projet et indique où chacune
 | `JWT_PASSPHRASE` | Déchiffre la clé privée | **oui** | `api/.env.local` | `api/.env.test` (clés jetables) | Render, valeur **différente** par environnement |
 | `PORT` | Port qu'utilise Render pour joindre le service | non | — | — | Render : `8080` |
 | `REDIS_URL` | Redis : cache, locks, transport Messenger | **oui** (si mot de passe) | `compose.yaml` (`redis://redis:6379`) | — | à définir avec #47 / #51 / #58 |
+| `MESSENGER_TRANSPORT_DSN` | File d'attente Messenger (emails, #41) | non | `api/.env` (table `messenger_messages`), lue par le service `worker` | `sync://` (`messenger.yaml`) | Render : `sync://` tant qu'aucun worker n'y tourne |
 | `MAILER_DSN` | Transport des mails | **oui** | `compose.override.yaml` (Mailpit) | — | à définir avec #43 |
 | `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET` | Stockage objet compatible S3 | non | `compose.yaml` (RustFS, bucket `mangadex`) | — | à définir avec #46 |
 | `S3_ACCESS_KEY` / `S3_SECRET_KEY` | Identifiants S3 | **oui** | `compose.yaml` | — | à définir avec #46 |
