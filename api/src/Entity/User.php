@@ -57,7 +57,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Timesta
     #[Assert\NotBlank]
     #[Assert\Length(min: 3, max: 30)]
     #[Assert\Regex(pattern: '/^[A-Za-z0-9_]+$/', message: 'user.username.invalid')]
-    #[Groups(['user:read', 'user:register'])]
+    #[Groups(['user:read', 'user:register', 'owner:read'])]
     private ?string $username = null;
 
     #[ORM\Column(length: 180)]

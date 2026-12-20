@@ -51,11 +51,13 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
             'order[publishedAt]' => new QueryParameter(filter: new SortFilter(), property: 'publishedAt'),
         ]),
         new Get(),
-        new Post(security: AccessRule::UPLOADER),
-        new Patch(security: AccessRule::CHAPTER_EDIT),
+        // La série se choisit à la création, puis ne change plus (#39).
+        new Post(denormalizationContext: ['groups' => ['chapter:write', 'chapter:create']], security: AccessRule::UPLOADER),
+        // Un champ non modifiable est refusé (400) plutôt qu'ignoré, pour ne pas laisser croire qu'il a été appliqué.
+        new Patch(denormalizationContext: ['groups' => ['chapter:write'], 'allow_extra_attributes' => false], security: AccessRule::CHAPTER_EDIT),
         new Delete(security: AccessRule::CHAPTER_DELETE),
     ],
-    normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'chapter:read']],
+    normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'owner:read', 'chapter:read']],
     denormalizationContext: ['groups' => ['chapter:write']],
     order: ['publishedAt' => 'DESC'],
 )]
@@ -94,7 +96,7 @@ class Chapter implements OwnableInterface, TimestampableInterface
         #[ApiProperty(readableLink: false, writableLink: false)]
         #[ORM\ManyToOne]
         #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-        #[Groups(['chapter:read', 'chapter:write'])]
+        #[Groups(['chapter:read', 'chapter:create'])]
         private Series $series,
         /** Chaîne numérique (DECIMAL côté PostgreSQL) : évite les arrondis des flottants. */
         #[ORM\Column(type: Types::DECIMAL, precision: 8, scale: 2)]
