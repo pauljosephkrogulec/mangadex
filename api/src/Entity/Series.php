@@ -15,6 +15,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
+use App\Entity\Trait\Owned;
 use App\Entity\Trait\Timestampable;
 use App\Entity\Trait\UuidV7Id;
 use App\Enum\SeriesStatus;
@@ -54,9 +55,9 @@ use Symfony\Component\Validator\Constraints as Assert;
             'order[createdAt]' => new QueryParameter(filter: new SortFilter(), property: 'createdAt'),
         ]),
         new Get(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'series:read', 'series:item']]),
-        new Post(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'series:read', 'series:item']], security: AccessRule::ADMIN),
-        new Patch(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'series:read', 'series:item']], security: AccessRule::ADMIN),
-        new Delete(security: AccessRule::ADMIN),
+        new Post(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'series:read', 'series:item']], security: AccessRule::UPLOADER),
+        new Patch(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'series:read', 'series:item']], security: AccessRule::SERIES_EDIT),
+        new Delete(security: AccessRule::SERIES_DELETE),
     ],
     // Liste : champs essentiels ; fiche (Get) : synopsis, titres alternatifs, auteurs, artistes et tags en plus.
     normalizationContext: ['groups' => ['common:read', 'series:read']],
@@ -64,8 +65,9 @@ use Symfony\Component\Validator\Constraints as Assert;
     order: ['createdAt' => 'DESC'],
 )]
 #[UniqueEntity(fields: ['slug'], message: 'slug.taken.series')]
-class Series implements SluggableInterface, TimestampableInterface
+class Series implements OwnableInterface, SluggableInterface, TimestampableInterface
 {
+    use Owned;
     use Timestampable;
     use UuidV7Id;
 

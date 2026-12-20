@@ -50,7 +50,7 @@ final class VerifyEmailTest extends WebTestCase
         self::assertResponseStatusCodeSame(204);
         self::assertTrue($this->user()->isVerified());
 
-        // Authentifié mais pas administrateur : 403, et non plus 401.
+        // Authentifié mais pas modérateur : 403, et non plus 401.
         $client->request('POST', '/api/genres', server: [
             'HTTP_ACCEPT' => 'application/ld+json',
             'CONTENT_TYPE' => 'application/ld+json',
