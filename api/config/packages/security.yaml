@@ -34,6 +34,10 @@ security:
             provider: app_user_provider
             # Aucun JWT pour un compte dont l'email n'est pas vérifié.
             user_checker: App\Security\UserChecker
+            # 5 échecs par minute pour un username et une IP, 25 pour une IP (issue #42).
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
             json_login:
                 check_path: api_login
                 success_handler: lexik_jwt_authentication.handler.authentication_success

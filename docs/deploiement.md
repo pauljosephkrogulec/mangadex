@@ -83,6 +83,8 @@ Ensuite, relance le workflow : *Actions → CD — Déploiement staging → Run 
   Les 750 h par mois sont partagées par tout le compte, donc seule la prod sera maintenue éveillée (#11).
 - **Neon Free** : la base se met en veille après 5 minutes. `/api/health` ne l'interroge pas, pour ne pas consommer d'heures de calcul.
 - **Vercel Hobby** : réservé à un usage personnel, non commercial.
+- **Limites de requêtes** (#42) : les compteurs sont dans le cache de fichiers du conteneur, donc remis à zéro à chaque déploiement ou réveil.
+  Avec `TRUSTED_PROXIES=REMOTE_ADDR`, l'API ne remonte qu'au proxy qui précède Render. Pour une requête passée par le front, ce peut être l'IP de Vercel et non celle du visiteur : plusieurs visiteurs partageraient alors les limites par IP. À vérifier dans les logs avant de les durcir.
 
 ## Production : flux automatique
 

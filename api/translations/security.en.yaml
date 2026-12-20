@@ -5,3 +5,5 @@ user:
     account_link_invalid: 'This link is invalid, has expired or has already been used.'
 csrf:
     cross_origin: 'This request comes from a site that is not allowed.'
+rate_limit:
+    exceeded: 'Too many requests. Please try again a little later.'
