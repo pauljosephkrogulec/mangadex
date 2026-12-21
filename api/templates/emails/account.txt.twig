@@ -1,0 +1,11 @@
+{% trans_default_domain 'emails' %}
+{{ 'greeting'|trans(parameters) }}
+
+{{ (key ~ '.intro')|trans(parameters) }}
+
+{% if url %}
+{{ (key ~ '.action')|trans }}
+{{ url }}
+
+{% endif %}
+{{ (key ~ '.outro')|trans(parameters) }}

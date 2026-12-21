@@ -15,6 +15,8 @@ use ApiPlatform\Metadata\QueryParameter;
 use App\Entity\Trait\NameAndSlug;
 use App\Entity\Trait\Timestampable;
 use App\Entity\Trait\UuidV7Id;
+use App\RateLimiter\RateLimitKey;
+use App\RateLimiter\RateLimitProvider;
 use App\Repository\GenreRepository;
 use App\Security\AccessRule;
 use Doctrine\ORM\Mapping as ORM;
@@ -28,13 +30,16 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[ORM\UniqueConstraint(name: 'genre_slug_uniq', columns: ['slug'])]
 #[ApiResource(
     operations: [
-        new GetCollection(parameters: [
-            'name' => new QueryParameter(filter: new PartialSearchFilter(), property: 'name'),
-        ]),
+        new GetCollection(
+            parameters: [
+                'name' => new QueryParameter(filter: new PartialSearchFilter(), property: 'name'),
+            ],
+            extraProperties: [RateLimitProvider::LIMITS => ['search' => RateLimitKey::IpWhenSearching]],
+        ),
         new Get(),
-        new Post(security: AccessRule::ADMIN),
-        new Patch(security: AccessRule::ADMIN),
-        new Delete(security: AccessRule::ADMIN),
+        new Post(security: AccessRule::MODERATOR),
+        new Patch(security: AccessRule::MODERATOR),
+        new Delete(security: AccessRule::MODERATOR),
     ],
     normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'term:read']],
     denormalizationContext: ['groups' => ['term:write']],

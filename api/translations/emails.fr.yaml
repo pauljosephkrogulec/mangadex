@@ -1,0 +1,23 @@
+# Emails envoyés par l'application (App\Mailer\AccountMailer). Mise en page : templates/emails/.
+# Pour chaque email : `intro`, bouton `action` s'il y a un lien, puis `outro`.
+greeting: 'Bonjour %username%,'
+button_fallback: 'Si le bouton ne fonctionne pas, copie ce lien dans ton navigateur :'
+verify_email:
+    subject: 'Confirme ton adresse email'
+    intro: 'Bienvenue sur Manga Reader ! Il ne reste plus qu''à activer ton compte.'
+    action: 'Activer mon compte'
+    outro: 'Ce lien expire dans 24 heures. Si tu n''es pas à l''origine de cette inscription, ignore cet email.'
+reset_password:
+    subject: 'Réinitialise ton mot de passe'
+    intro: 'Tu as demandé à choisir un nouveau mot de passe.'
+    action: 'Choisir un mot de passe'
+    outro: 'Ce lien expire dans 1 heure et ne sert qu''une fois. Si tu n''as rien demandé, ignore cet email : ton mot de passe ne change pas.'
+change_email:
+    subject: 'Confirme ta nouvelle adresse email'
+    intro: 'Pour utiliser cette adresse avec ton compte Manga Reader, connecte-toi puis confirme-la.'
+    action: 'Confirmer cette adresse'
+    outro: 'Ce lien expire dans 1 heure. Si tu n''as rien demandé, ignore cet email.'
+change_email_notice:
+    subject: 'Demande de changement d''adresse email'
+    intro: 'Quelqu''un a demandé à remplacer l''adresse de ton compte Manga Reader par %email%.'
+    outro: 'Si c''est toi, tu n''as rien à faire ici. Sinon, réinitialise vite ton mot de passe avec « mot de passe oublié » : la demande sera annulée.'

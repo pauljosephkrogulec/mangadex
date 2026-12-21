@@ -40,9 +40,10 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
             'chapter' => new QueryParameter(filter: new IriFilter(), property: 'chapter'),
         ]),
         new Get(),
-        new Post(security: AccessRule::ADMIN),
-        new Patch(security: AccessRule::ADMIN),
-        new Delete(security: AccessRule::ADMIN),
+        // Le rôle d'abord, puis le chapitre visé, connu seulement une fois le corps de la requête lu.
+        new Post(security: AccessRule::UPLOADER, securityPostDenormalize: AccessRule::PAGE_WRITE),
+        new Patch(security: AccessRule::PAGE_WRITE),
+        new Delete(security: AccessRule::PAGE_WRITE),
     ],
     normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'page:read']],
     denormalizationContext: ['groups' => ['page:write']],

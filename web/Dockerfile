@@ -8,6 +8,9 @@
 #   prod  : serveur Node minimal, sans les devDependencies
 
 FROM node:26-alpine AS base
+# Applique les correctifs de sécurité Alpine publiés depuis la dernière reconstruction
+# de l'image officielle Node (busybox, openssl…), sinon Trivy bloque la CI.
+RUN apk upgrade --no-cache
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 

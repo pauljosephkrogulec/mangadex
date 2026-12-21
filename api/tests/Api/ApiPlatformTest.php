@@ -23,6 +23,12 @@ final class ApiPlatformTest extends WebTestCase
         self::assertIsArray($spec);
         self::assertIsString($spec['openapi'] ?? null);
         self::assertStringStartsWith('3.', $spec['openapi']);
+
+        self::assertIsArray($spec['paths'] ?? null);
+        self::assertArrayHasKey('/api/login', $spec['paths']);
+        foreach (array_keys($spec['paths']) as $path) {
+            self::assertStringStartsWith('/', (string) $path, 'Swagger UI ne peut pas appeler un chemin relatif.');
+        }
         self::assertSame(['title' => 'Manga Reader API', 'version' => 'dev'], array_intersect_key(
             (array) ($spec['info'] ?? []),
             ['title' => true, 'version' => true],

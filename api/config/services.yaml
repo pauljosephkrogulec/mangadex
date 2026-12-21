@@ -33,3 +33,8 @@ when@test:
         App\Tests\Fixtures\Controller\:
             resource: '../tests/Fixtures/Controller/'
             tags: ['controller.service_arguments']
+        # Dossier fixe, vidé avant chaque test par App\Tests\RateLimiter\ResetRateLimitersExtension.
+        cache.rate_limiter:
+            class: Symfony\Component\Cache\Adapter\FilesystemAdapter
+            arguments:
+                $directory: '%kernel.project_dir%/var/rate-limiter-test'

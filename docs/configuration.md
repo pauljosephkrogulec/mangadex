@@ -27,13 +27,16 @@ Ce document liste les variables d'environnement du projet et indique où chacune
 | `APP_ENV` | Environnement Symfony | non | `dev` (image `frankenphp_dev`) | `test` (phpunit.dist.xml) | `prod` (image `frankenphp_prod`) |
 | `APP_SECRET` | Signature CSRF, cookies, URLs signées | **oui** | `api/.env.dev` | `api/.env.test` | Render, valeur **différente** par environnement |
 | `DATABASE_URL` | Connexion PostgreSQL | **oui** (mot de passe) | `compose.yaml` (service `database`) | workflow `api-tests.yml` | Render : URL **pooled** de la branche Neon |
-| `DEFAULT_URI` | Base des URL générées hors requête (CLI, mails) | non | `api/.env` (`http://localhost`) | `api/.env` | Render : URL publique du front (Vercel) |
+| `DEFAULT_URI` | Base des URL générées hors requête (CLI) et des liens envoyés par mail vers le front | non | `api/.env` (`http://localhost`) | `api/.env` | Render : URL publique du front (Vercel) |
 | `TRUSTED_PROXIES` | Proxys dont on accepte les en-têtes `X-Forwarded-*` | non | vide | vide | Render : `REMOTE_ADDR` |
 | `APP_VERSION` | Version servie par `GET /api/health` | non | `api/.env` (`dev`) | `api/.env` | Injectée au build de l'image (commit en staging, tag en prod) |
-| `CORS_ALLOW_ORIGIN` | Regex des origines autorisées en cross-origin (NelmioCorsBundle) | non | `api/.env` (`localhost` / `127.0.0.1`, tout port) | `api/.env` | Render : URL du front (ex. `^https://mangadex\.vercel\.app$`) |
+| `CORS_ALLOW_ORIGIN` | Regex des origines autorisées en cross-origin (NelmioCorsBundle) et pour les écritures (protection CSRF, `CrossOriginRequestListener`) | non | `api/.env` (`localhost` / `127.0.0.1`, tout port) | `api/.env` | Render : URL du front (ex. `^https://mangadex\.vercel\.app$`) |
+| `JWT_SECRET_KEY` / `JWT_PUBLIC_KEY` | Chemins des clés qui signent et vérifient les JWT de connexion | non (le chemin) | `api/.env` (`config/jwt/*.pem`, non versionnés) | `api/.env.test` (clés générées par `tests/bootstrap.php`) | Render : `/etc/secrets/*.pem` (Secret Files), clés **différentes** par environnement |
+| `JWT_PASSPHRASE` | Déchiffre la clé privée | **oui** | `api/.env.local` | `api/.env.test` (clés jetables) | Render, valeur **différente** par environnement |
 | `PORT` | Port qu'utilise Render pour joindre le service | non | — | — | Render : `8080` |
 | `REDIS_URL` | Redis : cache, locks, transport Messenger | **oui** (si mot de passe) | `compose.yaml` (`redis://redis:6379`) | — | à définir avec #47 / #51 / #58 |
-| `MAILER_DSN` | Transport des mails | **oui** | `compose.override.yaml` (Mailpit) | — | à définir avec #43 |
+| `MESSENGER_TRANSPORT_DSN` | File d'attente Messenger (emails, #41) | non | `api/.env` (table `messenger_messages`), lue par le service `worker` | `sync://` (`messenger.yaml`) | Render : `sync://` tant qu'aucun worker n'y tourne |
+| `MAILER_DSN` | Transport des mails | **oui** | `compose.override.yaml` (Mailpit) | — | Render : DSN du fournisseur d'envoi, propre à chaque environnement (voir [deploiement.md](deploiement.md)). Sans elle, aucun email ne part |
 | `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET` | Stockage objet compatible S3 | non | `compose.yaml` (RustFS, bucket `mangadex`) | — | à définir avec #46 |
 | `S3_ACCESS_KEY` / `S3_SECRET_KEY` | Identifiants S3 | **oui** | `compose.yaml` | — | à définir avec #46 |
 | `MERCURE_URL` | URL du hub pour publier depuis PHP (réseau interne) | non | `compose.yaml` (`http://mercure/.well-known/mercure`) | — | à définir avec #52 |
@@ -49,6 +52,25 @@ Les issues citées installeront les bundles et ajouteront leurs valeurs par déf
 # APP_SECRET : une valeur différente pour le staging et pour la prod
 openssl rand -hex 32
 ```
+
+#### Clés JWT
+
+**En dev**, deux étapes :
+1. Mettre `JWT_PASSPHRASE=<openssl rand -hex 32>` dans `api/.env.local`.
+2. Lancer `docker compose exec php bin/console lexik:jwt:generate-keypair`.
+
+**En staging et en prod**, générer une paire par environnement, hors du dépôt :
+
+```bash
+cd "$(mktemp -d)"
+openssl rand -hex 32 > passphrase
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -aes-256-cbc -pass file:passphrase -out private.pem
+openssl pkey -in private.pem -passin file:passphrase -pubout -out public.pem
+```
+
+Copier les trois valeurs dans Render (voir [deploiement.md](deploiement.md)), puis supprimer le dossier.
+
+Changer les clés invalide les JWT en cours (15 min au plus). Les refresh tokens restent valables : ils sont en base et ne dépendent pas de ces clés.
 
 ### URL Neon
 

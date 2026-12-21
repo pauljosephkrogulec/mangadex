@@ -1,7 +1,6 @@
 # Socle Symfony Security (issue #31) : refus par défaut des écritures du catalogue.
-# Aucun moyen de s'authentifier hors des tests pour l'instant : l'entité User (#36) et le JWT (#37)
-# brancheront leur provider et leur authenticator sur le firewall `main`. D'ici là, toute opération
-# protégée par `is_granted('ROLE_ADMIN')` répond 401.
+# Les comptes sont en base (entité User, #36). Le firewall `login` échange des identifiants contre un JWT,
+# que le firewall `main` vérifie ensuite à chaque requête (#37).
 security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     # Le premier hasher qui correspond à la classe de l'utilisateur l'emporte : les comptes en mémoire
@@ -10,20 +9,59 @@ security:
         Symfony\Component\Security\Core\User\InMemoryUser: 'auto'
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
-    # Provider vide : remplacé par l'entité User avec #36.
+    # Chaque rôle inclut le précédent (issue #38, matrice des droits : docs/autorisations.md).
+    role_hierarchy:
+        ROLE_UPLOADER: ROLE_USER
+        ROLE_MODERATOR: ROLE_UPLOADER
+        ROLE_ADMIN: ROLE_MODERATOR
+
+    # Comptes en base (issue #36), retrouvés par leur username.
     providers:
-        users_in_memory: { memory: null }
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: username
 
     firewalls:
         dev:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+        # Avant `main` : le premier firewall dont le pattern correspond traite la requête.
+        login:
+            pattern: ^/api/login$
+            stateless: true
+            provider: app_user_provider
+            # Aucun JWT pour un compte dont l'email n'est pas vérifié.
+            user_checker: App\Security\UserChecker
+            # 5 échecs par minute pour un username et une IP, 25 pour une IP (issue #42).
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
+            json_login:
+                check_path: api_login
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
         main:
             # API sans session (api_platform.defaults.stateless) : chaque requête s'authentifie seule.
             stateless: true
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider
+            # Refuse la connexion tant que l'email n'est pas vérifié.
+            user_checker: App\Security\UserChecker
+            # Token lu dans l'en-tête `Authorization: Bearer <token>`, sinon dans le cookie BEARER.
+            jwt: ~
+            # Échange un refresh token contre un nouveau JWT.
+            refresh_jwt:
+                check_path: gesdinet_jwt_refresh_token
+            # Plusieurs authenticators : préciser lequel répond 401 aux requêtes anonymes.
+            entry_point: jwt
+            # Révoque le refresh token et efface les deux cookies. Un JWT copié avant reste valable jusqu'à son expiration.
+            logout:
+                path: api_logout
+                delete_cookies:
+                    # Mêmes attributs que dans lexik_jwt_authentication.yaml.
+                    BEARER: { path: /, secure: true, samesite: lax }
 
     # Les règles d'accès sont portées par les opérations API Platform (`security:`), au plus près de la ressource.
     access_control: []
@@ -45,8 +83,14 @@ when@test:
                 memory:
                     users:
                         admin: { password: admin, roles: ['ROLE_ADMIN'] }
+                        moderator: { password: moderator, roles: ['ROLE_MODERATOR'] }
                         reader: { password: reader, roles: ['ROLE_USER'] }
+            # Comptes en mémoire d'abord, puis ceux en base créés par les tests.
+            all_users:
+                chain:
+                    providers: ['users_in_memory', 'app_user_provider']
         firewalls:
             main:
-                # Tests uniquement : HTTP Basic pour jouer un rôle sans attendre le JWT (#37).
+                provider: all_users
+                # Tests uniquement : HTTP Basic pour jouer un rôle sans passer par le login.
                 http_basic: ~

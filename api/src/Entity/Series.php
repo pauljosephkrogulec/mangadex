@@ -15,6 +15,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
+use App\Entity\Trait\Owned;
 use App\Entity\Trait\Timestampable;
 use App\Entity\Trait\UuidV7Id;
 use App\Enum\SeriesStatus;
@@ -53,19 +54,20 @@ use Symfony\Component\Validator\Constraints as Assert;
             'order[year]' => new QueryParameter(filter: new SortFilter(nullsComparison: OrderFilterInterface::NULLS_ALWAYS_LAST), property: 'year'),
             'order[createdAt]' => new QueryParameter(filter: new SortFilter(), property: 'createdAt'),
         ]),
-        new Get(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'series:read', 'series:item']]),
-        new Post(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'series:read', 'series:item']], security: AccessRule::ADMIN),
-        new Patch(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'series:read', 'series:item']], security: AccessRule::ADMIN),
-        new Delete(security: AccessRule::ADMIN),
+        new Get(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'owner:read', 'series:read', 'series:item']]),
+        new Post(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'owner:read', 'series:read', 'series:item']], security: AccessRule::UPLOADER),
+        new Patch(normalizationContext: ['groups' => ['common:read', 'timestamps:read', 'owner:read', 'series:read', 'series:item']], security: AccessRule::SERIES_EDIT),
+        new Delete(security: AccessRule::SERIES_DELETE),
     ],
     // Liste : champs essentiels ; fiche (Get) : synopsis, titres alternatifs, auteurs, artistes et tags en plus.
-    normalizationContext: ['groups' => ['common:read', 'series:read']],
+    normalizationContext: ['groups' => ['common:read', 'owner:read', 'series:read']],
     denormalizationContext: ['groups' => ['series:write']],
     order: ['createdAt' => 'DESC'],
 )]
 #[UniqueEntity(fields: ['slug'], message: 'slug.taken.series')]
-class Series implements SluggableInterface, TimestampableInterface
+class Series implements OwnableInterface, SluggableInterface, TimestampableInterface
 {
+    use Owned;
     use Timestampable;
     use UuidV7Id;
 
@@ -123,7 +125,7 @@ class Series implements SluggableInterface, TimestampableInterface
      */
     #[ORM\ManyToMany(targetEntity: Author::class)]
     #[ORM\JoinTable(name: 'series_author')]
-    #[ORM\OrderBy(['name' => 'ASC'])]
+    #[ORM\OrderBy(['name' => \SortDirection::Ascending])]
     #[Groups(['series:item', 'series:write'])]
     private Collection $authors;
 
@@ -134,7 +136,7 @@ class Series implements SluggableInterface, TimestampableInterface
      */
     #[ORM\ManyToMany(targetEntity: Author::class)]
     #[ORM\JoinTable(name: 'series_artist')]
-    #[ORM\OrderBy(['name' => 'ASC'])]
+    #[ORM\OrderBy(['name' => \SortDirection::Ascending])]
     #[Groups(['series:item', 'series:write'])]
     private Collection $artists;
 
@@ -143,7 +145,7 @@ class Series implements SluggableInterface, TimestampableInterface
      */
     #[ORM\ManyToMany(targetEntity: Genre::class)]
     #[ORM\JoinTable(name: 'series_genre')]
-    #[ORM\OrderBy(['name' => 'ASC'])]
+    #[ORM\OrderBy(['name' => \SortDirection::Ascending])]
     #[Groups(['series:read', 'series:write'])]
     private Collection $genres;
 
@@ -152,7 +154,7 @@ class Series implements SluggableInterface, TimestampableInterface
      */
     #[ORM\ManyToMany(targetEntity: Tag::class)]
     #[ORM\JoinTable(name: 'series_tag')]
-    #[ORM\OrderBy(['name' => 'ASC'])]
+    #[ORM\OrderBy(['name' => \SortDirection::Ascending])]
     #[Groups(['series:item', 'series:write'])]
     private Collection $tags;
 
