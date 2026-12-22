@@ -31,3 +31,11 @@ user:
         taken: "Ce nom d'utilisateur est déjà pris."
     email:
         taken: 'Cette adresse email est déjà utilisée.'
+upload:
+    files:
+        required: 'Envoie une archive ZIP/CBZ ou au moins une image.'
+        too_many: 'Un chapitre contient au plus {{ limit }} images.'
+    file:
+        type: 'Format non pris en charge : envoie du JPEG, PNG, WebP ou AVIF, ou une archive ZIP/CBZ.'
+    archive:
+        alone: 'Une archive doit être envoyée seule.'

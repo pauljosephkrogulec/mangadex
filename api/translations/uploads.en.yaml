@@ -1,0 +1,4 @@
+# Upload and processing of chapter pages (issue #44).
+chapter_not_found: 'This chapter does not exist.'
+already_active: 'An upload is already in progress for this chapter.'
+too_large: 'The uploaded files are too large.'

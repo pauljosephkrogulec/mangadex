@@ -31,3 +31,11 @@ user:
         taken: 'This username is already taken.'
     email:
         taken: 'This email address is already in use.'
+upload:
+    files:
+        required: 'Upload a ZIP/CBZ archive or at least one image.'
+        too_many: 'A chapter contains at most {{ limit }} images.'
+    file:
+        type: 'Unsupported format: upload JPEG, PNG, WebP or AVIF images, or a ZIP/CBZ archive.'
+    archive:
+        alone: 'An archive must be uploaded alone.'
