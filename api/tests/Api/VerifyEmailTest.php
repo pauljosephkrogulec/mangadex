@@ -142,13 +142,17 @@ final class VerifyEmailTest extends WebTestCase
         self::assertFalse($this->user()->isVerified());
     }
 
+    /**
+     * Le lien reçu ouvre le front : renvoie l'appel que cette page fait à l'API.
+     */
     private function verificationLink(): string
     {
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
-        self::assertSame(1, preg_match('#https?://\S+/api/verify-email\?\S+#', (string) $email->getTextBody(), $match));
+        self::assertSame(1, preg_match('#^http://localhost/verify-email(\?\S+)$#m', (string) $email->getTextBody(), $match));
 
-        return $match[0];
+        // La page du front transmet la query string telle quelle.
+        return '/api/verify-email'.$match[1];
     }
 
     /**

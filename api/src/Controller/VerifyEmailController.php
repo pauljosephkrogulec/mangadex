@@ -10,8 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Cible du lien envoyé à l'inscription (issue #36). En GET parce qu'on l'ouvre depuis un client mail ;
- * sans risque puisque l'opération est idempotente et protégée par la signature du lien.
+ * Appelé par la page `/verify-email` du front, cible du lien envoyé à l'inscription (issue #36).
+ * En GET, sans risque : l'opération est idempotente et protégée par la signature du lien.
  * Un lien invalide ou expiré répond 422 en problem+json (BusinessRuleViolationException).
  */
 final readonly class VerifyEmailController
