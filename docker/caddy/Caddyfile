@@ -20,6 +20,16 @@
 		reverse_proxy mercure:80
 	}
 
+	# Images du bucket S3 `mangadex` (#46), en lecture seule : sans URL signée par l'API, le stockage répond 403.
+	# L'en-tête Host est transmis tel quel, il fait partie de la signature.
+	@media {
+		method GET HEAD
+		path /mangadex/*
+	}
+	handle @media {
+		reverse_proxy storage:9000
+	}
+
 	# Tout le reste va au front Next.js (WebSocket du hot reload inclus).
 	handle {
 		reverse_proxy web:3000

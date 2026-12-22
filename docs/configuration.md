@@ -37,13 +37,14 @@ Ce document liste les variables d'environnement du projet et indique où chacune
 | `REDIS_URL` | Redis : cache, locks, transport Messenger | **oui** (si mot de passe) | `compose.yaml` (`redis://redis:6379`) | — | à définir avec #47 / #51 / #58 |
 | `MESSENGER_TRANSPORT_DSN` | File d'attente Messenger (emails, #41) | non | `api/.env` (table `messenger_messages`), lue par le service `worker` | `sync://` (`messenger.yaml`) | Render : `sync://` tant qu'aucun worker n'y tourne |
 | `MAILER_DSN` | Transport des mails | **oui** | `compose.override.yaml` (Mailpit) | — | Render : DSN du fournisseur d'envoi, propre à chaque environnement (voir [deploiement.md](deploiement.md)). Sans elle, aucun email ne part |
-| `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET` | Stockage objet compatible S3 | non | `compose.yaml` (RustFS, bucket `mangadex`) | — | à définir avec #46 |
-| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | Identifiants S3 | **oui** | `compose.yaml` | — | à définir avec #46 |
+| `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET` | Stockage objet compatible S3 | non | `compose.yaml` (RustFS, bucket `mangadex`) | stockage en mémoire (`flysystem.yaml`) | Render : bucket **privé** du fournisseur, un par environnement |
+| `S3_PUBLIC_ENDPOINT` | Adresse du stockage vue par le navigateur, pour les URL signées | non | `compose.yaml` (`http://localhost`, relayé par Caddy) | `api/.env` | Render : même valeur que `S3_ENDPOINT` si le fournisseur est joignable d'Internet |
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | Identifiants S3 | **oui** | `compose.yaml` | `api/.env.test` (factices) | Render, limités au bucket de l'environnement |
 | `MERCURE_URL` | URL du hub pour publier depuis PHP (réseau interne) | non | `compose.yaml` (`http://mercure/.well-known/mercure`) | — | à définir avec #52 |
 | `MERCURE_PUBLIC_URL` | URL du hub pour les navigateurs (via Caddy) | non | `compose.yaml` | — | à définir avec #52 |
 | `MERCURE_JWT_SECRET` / `MERCURE_JWT_ISSUER` | Clé de signature et émetteur (`iss`) des JWT Mercure | **oui** (clé) | `compose.yaml` | — | à définir avec #52 |
 
-Ces variables sont déjà fournies par Docker Compose (#14), mais aucun bundle ne les lit encore.
+Les variables Redis et Mercure sont déjà fournies par Docker Compose (#14), mais aucun bundle ne les lit encore.
 Les issues citées installeront les bundles et ajouteront leurs valeurs par défaut dans `api/.env`.
 
 ### Valeurs à générer
@@ -104,6 +105,7 @@ Toutes les variables ont une valeur par défaut, voir `.env.example`. Pour en ch
 | `UID` / `GID` | `1000` | Utilisateur du conteneur `php` en dev, aligné sur l'hôte |
 | `XDEBUG_MODE` | `off` | `debug` pour activer le débogueur |
 | `S3_ACCESS_KEY` / `S3_SECRET_KEY` | `mangadex` / `!ChangeMe!` | Identifiants root de RustFS, transmis aussi à l'API |
+| `S3_PUBLIC_ENDPOINT` | `http://localhost` | Adresse du stockage dans les URL signées. À adapter si `HTTP_PORT` ≠ 80 |
 | `MERCURE_JWT_SECRET` | `!ChangeThisMercureHubJWTSecretKey!` | Clé HMAC partagée par le hub et l'API |
 | `MERCURE_JWT_ISSUER` | `http://localhost` | Émetteur (`iss`) de confiance pour le hub |
 | `MERCURE_PUBLIC_URL` | `http://localhost/.well-known/mercure` | URL publique du hub, qui sert aussi d'audience (`aud`) des JWT. À adapter si `HTTP_PORT` ≠ 80 |
