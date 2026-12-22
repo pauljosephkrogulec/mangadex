@@ -9,6 +9,7 @@ use App\Exception\BusinessRuleViolationException;
 use App\Mailer\AccountMailer;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Exception\SignedUriException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
@@ -24,6 +25,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final readonly class EmailVerifier
 {
     public const string ROUTE = 'api_verify_email';
+    private const string FRONT_PAGE = '/verify-email';
     private const string LIFETIME = 'PT24H';
 
     public function __construct(
@@ -33,9 +35,15 @@ final readonly class EmailVerifier
         private TranslatorInterface $translator,
         private UserRepository $users,
         private EntityManagerInterface $entityManager,
+        #[Autowire(env: 'DEFAULT_URI')]
+        private string $frontUrl,
     ) {
     }
 
+    /**
+     * Le lien ouvre une page du front, qui transmet la query string signée à l'API : le visiteur voit
+     * une confirmation plutôt que la réponse brute de l'API.
+     */
     public function sendVerificationEmail(User $user): void
     {
         $url = $this->urlGenerator->generate(self::ROUTE, [
@@ -44,7 +52,9 @@ final readonly class EmailVerifier
         ], UrlGeneratorInterface::ABSOLUTE_URL);
         $signedUrl = $this->uriSigner->sign($url, new \DateInterval(self::LIFETIME));
 
-        $this->mailer->sendVerification($user, $signedUrl);
+        $query = mb_substr($signedUrl, (int) mb_strpos($signedUrl, '?'));
+
+        $this->mailer->sendVerification($user, mb_rtrim($this->frontUrl, '/').self::FRONT_PAGE.$query);
     }
 
     /**

@@ -47,8 +47,8 @@ Le dépôt et les images ne contiennent aucun secret (voir `configuration.md`).
   | `DEFAULT_URI` | URL du front de staging (voir ci-dessous) |
   | `TRUSTED_PROXIES` | `REMOTE_ADDR` |
   | `MESSENGER_TRANSPORT_DSN` | `sync://` : aucun worker sur le plan gratuit, les emails partent pendant la requête |
-  | `MAILER_DSN` | DSN du fournisseur d'envoi. Vérifier que Render autorise les ports SMTP sur le plan gratuit, sinon prendre un fournisseur avec API HTTP ([liste](https://symfony.com/doc/current/mailer.html#using-a-3rd-party-transport)) |
-  | `MAILER_FROM` | Expéditeur, sur une adresse validée chez ce fournisseur |
+  | `MAILER_DSN` | `brevo+api://CLE@default`, avec une clé API [Brevo](https://app.brevo.com/settings/keys/api) propre au staging. Pas `brevo+smtp` : Render bloque les ports SMTP sur le plan gratuit |
+  | `MAILER_FROM` | Expéditeur, sur une adresse validée dans Brevo, ex. `Manga Reader <no-reply@exemple.fr>` |
   | `CORS_ALLOW_ORIGIN` | Regex de l'URL du front de staging, ex. `^https://mangadex-web-git-dev-<équipe>\.vercel\.app$`. Sert aussi à la protection CSRF |
   | `JWT_SECRET_KEY` | `/etc/secrets/private.pem` |
   | `JWT_PUBLIC_KEY` | `/etc/secrets/public.pem` |
@@ -131,6 +131,7 @@ Mêmes réglages que le staging, avec ces différences :
   - `DATABASE_URL` : l'URL pooled de la branche Neon **`main`** ;
   - `DEFAULT_URI` : l'URL de prod Vercel ;
   - `CORS_ALLOW_ORIGIN` : la regex de l'URL de prod Vercel ;
+  - `MAILER_DSN` : une clé API Brevo **différente** de celle du staging, pour pouvoir révoquer l'une sans couper l'autre. Le quota d'envoi reste commun au compte ;
   - `JWT_PASSPHRASE` et les Secret Files `private.pem` / `public.pem` : une paire **différente** de celle du staging. Sinon, un JWT émis en staging serait accepté en prod.
 - **Projet / environnement Render** : de préférence séparé du staging, par exemple `mangadex-prod` / `production`.
 - Health check `/api/health`, Auto-Deploy **No**. Copie le **Deploy Hook**.
