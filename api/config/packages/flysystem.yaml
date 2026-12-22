@@ -1,0 +1,42 @@
+# Stockage objet compatible S3 (issue #46) : pages des chapitres et fichiers envoyés, dans un bucket privé.
+# Injecter `League\Flysystem\FilesystemOperator $mediaStorage`. Clés : App\Storage\MediaKey.
+# Doc : https://github.com/thephpleague/flysystem-bundle
+flysystem:
+    storages:
+        media.storage:
+            asyncaws:
+                client: app.s3_client
+                bucket: '%env(S3_BUCKET)%'
+            # Lien ouvert par le navigateur : signé pour l'adresse publique, pas pour celle du réseau interne.
+            temporary_url_generator: app.s3_public_adapter
+
+services:
+    app.s3_client:
+        class: AsyncAws\S3\S3Client
+        arguments:
+            - &s3
+                endpoint: '%env(S3_ENDPOINT)%'
+                region: '%env(S3_REGION)%'
+                accessKeyId: '%env(S3_ACCESS_KEY)%'
+                accessKeySecret: '%env(S3_SECRET_KEY)%'
+                # `http://hote/bucket/cle` : le format que comprennent tous les stockages compatibles S3.
+                pathStyleEndpoint: true
+
+    # La signature couvre l'hôte : une URL signée pour `storage:9000` serait refusée via Caddy.
+    app.s3_public_client:
+        class: AsyncAws\S3\S3Client
+        arguments:
+            - <<: *s3
+              endpoint: '%env(S3_PUBLIC_ENDPOINT)%'
+
+    app.s3_public_adapter:
+        class: League\Flysystem\AsyncAwsS3\AsyncAwsS3Adapter
+        arguments: ['@app.s3_public_client', '%env(S3_BUCKET)%']
+
+when@test:
+    flysystem:
+        storages:
+            # Rien à démarrer pour les tests. Les URL restent signées par le vrai générateur, qui n'appelle pas S3.
+            media.storage:
+                memory: ~
+                temporary_url_generator: app.s3_public_adapter

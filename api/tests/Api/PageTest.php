@@ -6,6 +6,7 @@ namespace App\Tests\Api;
 
 use App\Factory\ChapterFactory;
 use App\Factory\PageFactory;
+use App\Storage\MediaKey;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -56,6 +57,31 @@ final class PageTest extends WebTestCase
         self::assertTrue($data['segmented']);
         self::assertIsArray($data['segments']);
         self::assertSame([1280, 1280, 440], array_column($data['segments'], 'height'));
+    }
+
+    public function testAPageExposesSignedUrlsOfItsOwnFilesOnly(): void
+    {
+        $client = self::createClient();
+        $chapter = ChapterFactory::createOne();
+        $page = PageFactory::createOne([
+            'chapter' => $chapter,
+            'image' => MediaKey::page($chapter, 'abc', '1600.webp'),
+            'height' => 1600,
+            'segments' => [
+                ['image' => MediaKey::page($chapter, 'abc', 'segment-1.webp'), 'height' => 1000],
+                ['image' => 'uploads/secret.zip', 'height' => 600],
+            ],
+        ]);
+
+        $data = $this->getJson($client, '/api/pages/'.$page->getId());
+
+        self::assertIsString($data['imageUrl']);
+        self::assertStringContainsString('/abc/1600.webp?', $data['imageUrl']);
+        self::assertIsArray($data['segments']);
+        $urls = array_column($data['segments'], 'url');
+        self::assertIsString($urls[0]);
+        self::assertStringContainsString('/abc/segment-1.webp?', $urls[0]);
+        self::assertNull($urls[1]);
     }
 
     public function testPagesOfAChapterAreListedInReadingOrder(): void
