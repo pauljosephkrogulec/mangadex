@@ -1,0 +1,4 @@
+# Envoi et traitement des pages d'un chapitre (issue #44).
+chapter_not_found: 'Ce chapitre n''existe pas.'
+already_active: 'Un envoi est déjà en cours pour ce chapitre.'
+too_large: 'Les fichiers envoyés sont trop volumineux.'

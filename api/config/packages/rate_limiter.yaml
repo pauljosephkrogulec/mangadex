@@ -14,3 +14,6 @@ framework:
 
         # Par compte : cette route vérifie un mot de passe, une session volée ne doit pas permettre de le deviner.
         email_change: { policy: sliding_window, limit: 5, interval: '1 hour' }
+
+        # Par compte : un envoi occupe le worker plusieurs minutes. Large, pour publier une série entière d'un coup.
+        chapter_upload: { policy: sliding_window, limit: 60, interval: '1 hour' }

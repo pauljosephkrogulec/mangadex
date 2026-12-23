@@ -14,7 +14,7 @@ Valeurs possibles : **oui**, **non**, ou **les siens** (uniquement les objets cr
 | Supprimer un chapitre | Non | Les siens | Oui | Oui |
 | Voir un brouillon | Non | Les siens | Oui | Oui |
 | Voir le propriétaire (`owner`) d'une série ou d'un chapitre | Les siens | Les siens | Oui | Oui |
-| Gérer les pages d'un chapitre | Non | Les siens | Oui | Oui |
+| Gérer les pages d'un chapitre (dont l'envoi de fichiers et son suivi) | Non | Les siens | Oui | Oui |
 | Gérer auteurs, genres et tags | Non | Non | Oui | Oui |
 
 - Un uploader publie ses chapitres directement, sans validation, et peut les repasser en brouillon.
